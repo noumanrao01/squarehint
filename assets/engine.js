@@ -1,4 +1,4 @@
-/* Square Hint engine: seeded daily boards + solver. No dependencies. */
+/* SquareHint engine: seeded daily boards + solver. No dependencies. */
 (function () {
   'use strict';
   var WORDS = (window.SH_WORDS || []).map(function (w) { return w.toUpperCase(); });
@@ -51,10 +51,23 @@
     }
     return map;
   }
-  var NEIGH = { 3: neighbours(3), 4: neighbours(4) };
+  var NEIGH = { 3: neighbours(3), 4: neighbours(4), 10: neighbours(10) };
+
+  /* Display position of board cell i after `turns` clockwise quarter turns.
+     Rotation is an isometry: neighbours stay neighbours, so every word path
+     on the original board is still a valid path on the rotated board. */
+  function rotatedPos(i, size, turns) {
+    var r = Math.floor(i / size), c = i % size;
+    for (var t = 0; t < ((turns % 4) + 4) % 4; t++) {
+      var nr = c, nc = size - 1 - r;
+      r = nr; c = nc;
+    }
+    return r * size + c;
+  }
 
   /* Solve a board: returns Map word -> first path (array of cell indexes) */
-  function solve(letters, size) {
+  function solve(letters, size, minLen) {
+    minLen = minLen || 4;
     var found = new Map();
     var neigh = NEIGH[size] || neighbours(size);
     var visited = new Array(size * size).fill(false);
@@ -64,7 +77,7 @@
       var next = node.next[ch];
       if (!next) return;
       visited[cell] = true; path.push(cell); word += ch;
-      if (next.end && word.length >= 4 && !found.has(word)) found.set(word, path.slice());
+      if (next.end && word.length >= minLen && !found.has(word)) found.set(word, path.slice());
       if (word.length < 10) {
         var list = neigh[cell];
         for (var i = 0; i < list.length; i++) {
@@ -87,22 +100,27 @@
   }
 
   function makeBoard(dateStr, mode) {
-    var size = mode === 'express' ? 3 : 4;
-    var minWords = mode === 'express' ? 14 : 38;
+    var size = (mode === 'express' || mode === 'mini') ? 3 : mode === 'big' ? 10 : 4;
+    var minWords = size === 3 ? 14 : size === 10 ? 120 : 38;
     var rand = rng(hashSeed('squarehint:' + mode + ':' + dateStr));
     var best = null;
-    for (var attempt = 0; attempt < 400; attempt++) {
+    for (var attempt = 0; attempt < (size === 10 ? 30 : 400); attempt++) {
       var letters = [];
       for (var i = 0; i < size * size; i++) letters.push(POOL[Math.floor(rand() * POOL.length)]);
       var vowels = letters.filter(function (l) { return VOWELS.indexOf(l) >= 0; }).length;
-      var minV = size === 3 ? 2 : 4, maxV = size === 3 ? 5 : 8;
+      var minV = size === 3 ? 2 : size === 10 ? 25 : 4, maxV = size === 3 ? 5 : size === 10 ? 48 : 8;
       if (vowels < minV || vowels > maxV) continue;
       var words = solve(letters, size);
-      var longest = 0, total = 0;
-      words.forEach(function (_p, w) { longest = Math.max(longest, w.length); total += scoreWord(w); });
-      var candidate = { letters: letters, size: size, words: words, longest: longest, totalScore: total, date: dateStr, mode: mode };
+      var longest = 0;
+      words.forEach(function (_p, w) { longest = Math.max(longest, w.length); });
+      /* Mini counts three letter words too. Board choice still uses the
+         four letter count above, so the daily letters do not change. */
+      var playWords = mode === 'mini' ? solve(letters, size, 3) : words;
+      var total = 0;
+      playWords.forEach(function (_p, w) { total += scoreWord(w); });
+      var candidate = { letters: letters, size: size, words: playWords, longest: longest, totalScore: total, date: dateStr, mode: mode, minLen: mode === 'mini' ? 3 : 4 };
       if (!best || words.size > best.words.size) best = candidate;
-      if (words.size >= minWords && longest >= (size === 3 ? 6 : 7)) return candidate;
+      if (words.size >= minWords && longest >= (size === 3 ? 6 : size === 10 ? 8 : 7)) return candidate;
     }
     return best;
   }
@@ -134,6 +152,7 @@
   window.SH = {
     WORDS: WORDS, WORD_SET: WORD_SET, solve: solve, makeBoard: makeBoard,
     scoreWord: scoreWord, dateKey: dateKey, shiftDate: shiftDate,
-    prettyDate: prettyDate, puzzleNumber: puzzleNumber, NEIGH: NEIGH
+    prettyDate: prettyDate, puzzleNumber: puzzleNumber, NEIGH: NEIGH,
+    rotatedPos: rotatedPos
   };
 })();

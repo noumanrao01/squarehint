@@ -1,4 +1,4 @@
-/* Square Hint game UI. Used on / and /today/ (daily), /express/ and /unlimited/. */
+/* SquareHint game UI. Used on /, /today/, /express/, /mini/, /10x10/, /unlimited/. */
 (function () {
   'use strict';
   var root = document.getElementById('game');
@@ -40,6 +40,7 @@
     shareBtn: document.getElementById('share-btn'),
     soundBtn: document.getElementById('sound-btn'),
     clearBtn: document.getElementById('clear-btn'),
+    rotateBtn: document.getElementById('rotate-btn'),
     newBtn: document.getElementById('new-btn'),
     tabs: document.getElementById('word-tabs')
   };
@@ -84,6 +85,14 @@
     b.dataset.index = i;
     els.grid.appendChild(b); tiles.push(b);
   });
+
+  /* Rotate only changes where each tile is displayed (CSS order). Tiles keep
+     their board index, so selection, adjacency, hints and word checking all
+     work exactly as before at any rotation. */
+  var rotation = 0;
+  function applyRotation() {
+    tiles.forEach(function (t, i) { t.style.order = SH.rotatedPos(i, size, rotation); });
+  }
 
   var sel = [], dragging = false;
   function adjacent(a, b) { return SH.NEIGH[size][a].indexOf(b) >= 0; }
@@ -216,8 +225,9 @@
   function submit() {
     var w = currentWord();
     sel = [];
-    if (w.length < 4) {
-      els.current.innerHTML = '<small>Words need at least 4 letters</small>';
+    var minLen = board.minLen || 4;
+    if (w.length < minLen) {
+      els.current.innerHTML = '<small>Words need at least ' + minLen + ' letters</small>';
       beep(220, 0.12, 0.06); renderSelKeep();
       return;
     }
@@ -241,6 +251,12 @@
   function renderSelKeep() { tiles.forEach(function (t) { t.classList.remove('sel'); }); }
 
   if (els.clearBtn) els.clearBtn.addEventListener('click', function () { sel = []; renderSel(); });
+  if (els.rotateBtn) els.rotateBtn.addEventListener('click', function () {
+    rotation = (rotation + 1) % 4;
+    sel = []; renderSel();
+    applyRotation();
+    beep(520);
+  });
   if (els.newBtn) els.newBtn.addEventListener('click', function () { location.reload(); });
   if (els.soundBtn) {
     var paintSound = function () { els.soundBtn.textContent = soundOn ? 'Sound on' : 'Sound off'; };
@@ -269,11 +285,11 @@
   if (els.shareBtn) els.shareBtn.addEventListener('click', function () {
     var pct = allWords.length ? Math.round(found.size / allWords.length * 100) : 0;
     var n = starsFor(pct);
-    var text = (isUnlimited ? 'Square Hint Unlimited' : 'Square Hint #' + SH.puzzleNumber(date) + (mode === 'express' ? ' Express' : '')) +
+    var text = (isUnlimited ? 'SquareHint Unlimited' : 'SquareHint #' + SH.puzzleNumber(date) + (mode === 'express' ? ' Express' : mode === 'mini' ? ' Mini' : mode === 'big' ? ' 10x10' : '')) +
       '\n' + '★'.repeat(n) + '☆'.repeat(5 - n) + ' ' + found.size + '/' + allWords.length +
-      ' words · Score ' + score() + '\nhttps://squarehint.com' + (isUnlimited ? '/unlimited/' : mode === 'express' ? '/express/' : '/today/');
+      ' words · Score ' + score() + '\nhttps://squarehint.com' + (isUnlimited ? '/unlimited/' : mode === 'express' ? '/express/' : mode === 'mini' ? '/mini/' : mode === 'big' ? '/10x10/' : '/today/');
     if (navigator.share) {
-      navigator.share({ title: 'Square Hint', text: text }).catch(function () {});
+      navigator.share({ title: 'SquareHint', text: text }).catch(function () {});
     } else if (navigator.clipboard) {
       navigator.clipboard.writeText(text).then(function () { toast('Result copied. Paste it anywhere.'); });
     } else {

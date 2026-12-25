@@ -1,7 +1,12 @@
-/* Square Hint helper pages: hints, answers, bonus word, solver, archive. */
+/* SquareHint helper pages: hints, answers, bonus word, solver, archive. */
 (function () {
   'use strict';
-  if (!window.SH) return;
+  if (!window.SH) {
+    document.querySelectorAll('.solver-out').forEach(function (el) {
+      el.innerHTML = '<p class="notice">The solver did not load. Please refresh the page and try again.</p>';
+    });
+    return;
+  }
   var today = SH.dateKey();
 
   function boardMini(el, board, path) {
@@ -95,19 +100,21 @@
   }
 
 
-  /* Bonus word: today's long words (7+ letters), staged reveal */
+  /* Bonus words: extra words beyond the main list (the three letter
+     words in today's board; the main game needs four or more) */
   var bonusEl = document.getElementById('bonus-app');
   if (bonusEl) {
     var bBoard = SH.makeBoard(today, 'daily');
-    var bonusWords = Array.from(bBoard.words.keys())
-      .filter(function (w) { return w.length >= 7; })
-      .sort(function (a, b) { return b.length - a.length || a.localeCompare(b); });
+    var bonusWords = Array.from(SH.solve(bBoard.letters, bBoard.size, 3).keys())
+      .filter(function (w) { return !bBoard.words.has(w); })
+      .sort();
     var bLevel = 0;
     function renderBonus() {
       var html = '<p class="small">' + SH.prettyDate(today) + ' · Puzzle #' + SH.puzzleNumber(today) +
         ' · ' + bBoard.words.size + ' words on today\'s board.</p><div id="bonus-board"></div>';
       html += '<p><strong>' + bonusWords.length + ' bonus word' + (bonusWords.length === 1 ? '' : 's') +
-        ' today</strong> (' + bonusWords.map(function (w) { return w.length; }).join(', ') + ' letters).</p>';
+        ' today</strong>, extra three letter words beyond the ' + bBoard.words.size +
+        ' main words. They do not count towards your score.</p>';
       if (bLevel >= 1) {
         html += '<h3>First letters</h3><p>' + bonusWords.map(function (w) {
           return w[0] + '•'.repeat(w.length - 1);
@@ -133,40 +140,92 @@
     renderBonus();
   }
 
-  /* Solver */
-  var solverEl = document.getElementById('solver-app');
-  if (solverEl) {
+  /* Solver (4x4 daily + 3x3 express) */
+  document.querySelectorAll('.solver-app').forEach(function (solverEl) {
+    var size = Number(solverEl.dataset.size || 4);
     var inputs = Array.from(solverEl.querySelectorAll('input'));
-    inputs.forEach(function (input, i) {
-      input.addEventListener('input', function () {
-        input.value = input.value.replace(/[^a-zA-Z]/g, '').slice(-1).toUpperCase();
-        if (input.value && inputs[i + 1]) inputs[i + 1].focus();
+    function fillFrom(start, text) {
+      var letters = (text || '').replace(/[^a-zA-Z]/g, '').toUpperCase();
+      letters.split('').forEach(function (ch, j) {
+        if (inputs[start + j]) inputs[start + j].value = ch;
       });
+      var next = Math.min(start + letters.length, inputs.length - 1);
+      if (letters.length && inputs[next]) { inputs[next].focus(); inputs[next].select(); }
+      return letters.length;
+    }
+    inputs.forEach(function (input, i) {
+      input.addEventListener('focus', function () { input.select(); });
+      /* Desktop: handle the key ourselves so typing always advances,
+         even when the box already holds a letter (maxlength would
+         otherwise swallow the keypress and focus would stay put). */
       input.addEventListener('keydown', function (e) {
-        if (e.key === 'Backspace' && !input.value && inputs[i - 1]) inputs[i - 1].focus();
+        if (e.metaKey || e.ctrlKey || e.altKey) return;
+        if (/^[a-zA-Z]$/.test(e.key)) {
+          e.preventDefault();
+          input.value = e.key.toUpperCase();
+          if (inputs[i + 1]) { inputs[i + 1].focus(); inputs[i + 1].select(); }
+        } else if (e.key === 'Backspace') {
+          e.preventDefault();
+          if (input.value) {
+            input.value = '';
+            if (inputs[i - 1]) { inputs[i - 1].focus(); inputs[i - 1].select(); }
+          } else if (inputs[i - 1]) {
+            inputs[i - 1].value = '';
+            inputs[i - 1].focus(); inputs[i - 1].select();
+          }
+        } else if (e.key === 'Delete') {
+          e.preventDefault();
+          input.value = '';
+        } else if (e.key === 'ArrowLeft' && inputs[i - 1]) {
+          e.preventDefault(); inputs[i - 1].focus(); inputs[i - 1].select();
+        } else if (e.key === 'ArrowRight' && inputs[i + 1]) {
+          e.preventDefault(); inputs[i + 1].focus(); inputs[i + 1].select();
+        } else if (e.key === 'ArrowUp' && inputs[i - size]) {
+          e.preventDefault(); inputs[i - size].focus(); inputs[i - size].select();
+        } else if (e.key === 'ArrowDown' && inputs[i + size]) {
+          e.preventDefault(); inputs[i + size].focus(); inputs[i + size].select();
+        }
+      });
+      /* Mobile / IME fallback: keydown may report 'Unidentified', so the
+         input event still advances. Multiple letters at once (autofill,
+         dictation) are spread across the following boxes. */
+      input.addEventListener('input', function () {
+        var letters = input.value.replace(/[^a-zA-Z]/g, '').toUpperCase();
+        if (!letters) { input.value = ''; return; }
+        if (letters.length === 1) {
+          input.value = letters;
+          if (inputs[i + 1]) { inputs[i + 1].focus(); inputs[i + 1].select(); }
+        } else {
+          input.value = '';
+          fillFrom(i, letters);
+        }
       });
       input.addEventListener('paste', function (e) {
         e.preventDefault();
-        var text = (e.clipboardData.getData('text') || '').replace(/[^a-zA-Z]/g, '').toUpperCase().slice(0, 16);
-        text.split('').forEach(function (ch, j) { if (inputs[j]) inputs[j].value = ch; });
+        var text = e.clipboardData ? e.clipboardData.getData('text') : '';
+        /* A full board pasted anywhere fills from the first box;
+           a shorter paste fills from the box it was pasted into. */
+        var clean = (text || '').replace(/[^a-zA-Z]/g, '');
+        fillFrom(clean.length >= size * size ? 0 : i, text);
       });
     });
-    var out = document.getElementById('solver-out');
+    var out = solverEl.querySelector('.solver-out');
+    var boardId = 'solver-board-' + size;
     var lastBoard = null, lastWords = null;
     function runSolver() {
       var letters = inputs.map(function (i) { return i.value.toUpperCase(); });
       if (letters.some(function (l) { return !l; })) {
-        out.innerHTML = '<p class="notice">Fill all 16 squares first. You can paste 16 letters in one go.</p>';
+        out.innerHTML = '<p class="notice">Fill all ' + (size * size) + ' squares first. You can paste the letters in one go.</p>';
         return;
       }
-      lastBoard = { letters: letters, size: 4 };
-      lastWords = SH.solve(letters, 4);
+      lastBoard = { letters: letters, size: size };
+      lastWords = SH.solve(letters, size);
       var words = Array.from(lastWords.keys());
       if (!words.length) {
         out.innerHTML = '<p class="notice">No words of 4 or more letters found in that grid. Check the letters and try again.</p>';
         return;
       }
-      var html = '<p><strong>' + words.length + ' words found.</strong> Tap a word to see its path.</p><div id="solver-board"></div>';
+      var html = '<p><strong>' + words.length + ' words found.</strong> Tap a word to see its path.</p><div id="' + boardId + '"></div>';
       html += groupWords(words).map(function (g) {
         return '<h3>' + g.len + ' letter words (' + g.words.length + ')</h3><div class="words">' +
           g.words.map(function (w) {
@@ -174,24 +233,25 @@
           }).join('') + '</div>';
       }).join('');
       out.innerHTML = html;
-      boardMini(document.getElementById('solver-board'), lastBoard);
+      boardMini(document.getElementById(boardId), lastBoard);
       out.querySelectorAll('[data-word]').forEach(function (b) {
         b.addEventListener('click', function () {
-          boardMini(document.getElementById('solver-board'), lastBoard, lastWords.get(b.dataset.word));
+          boardMini(document.getElementById(boardId), lastBoard, lastWords.get(b.dataset.word));
         });
       });
     }
-    document.getElementById('solver-run').addEventListener('click', runSolver);
-    document.getElementById('solver-clear').addEventListener('click', function () {
+    solverEl.querySelector('.solver-run').addEventListener('click', runSolver);
+    solverEl.querySelector('.solver-clear').addEventListener('click', function () {
       inputs.forEach(function (i) { i.value = ''; });
       out.innerHTML = ''; inputs[0].focus();
     });
-    document.getElementById('solver-today').addEventListener('click', function () {
-      var b = SH.makeBoard(today, 'daily');
+    var todayBtn = solverEl.querySelector('.solver-today');
+    if (todayBtn) todayBtn.addEventListener('click', function () {
+      var b = SH.makeBoard(today, size === 3 ? 'express' : 'daily');
       b.letters.forEach(function (ch, i) { inputs[i].value = ch; });
       runSolver();
     });
-  }
+  });
 
   /* Archive */
   var archiveEl = document.getElementById('archive-app');
