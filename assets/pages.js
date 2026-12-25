@@ -1,4 +1,4 @@
-/* Square Hint helper pages: hints, answers, solver, archive. */
+/* Square Hint helper pages: hints, answers, bonus word, solver, archive. */
 (function () {
   'use strict';
   if (!window.SH) return;
@@ -92,6 +92,45 @@
       if (btn) btn.addEventListener('click', function () { shown = true; renderAnswers(); });
     }
     renderAnswers();
+  }
+
+
+  /* Bonus word: today's long words (7+ letters), staged reveal */
+  var bonusEl = document.getElementById('bonus-app');
+  if (bonusEl) {
+    var bBoard = SH.makeBoard(today, 'daily');
+    var bonusWords = Array.from(bBoard.words.keys())
+      .filter(function (w) { return w.length >= 7; })
+      .sort(function (a, b) { return b.length - a.length || a.localeCompare(b); });
+    var bLevel = 0;
+    function renderBonus() {
+      var html = '<p class="small">' + SH.prettyDate(today) + ' · Puzzle #' + SH.puzzleNumber(today) +
+        ' · ' + bBoard.words.size + ' words on today\'s board.</p><div id="bonus-board"></div>';
+      html += '<p><strong>' + bonusWords.length + ' bonus word' + (bonusWords.length === 1 ? '' : 's') +
+        ' today</strong> (' + bonusWords.map(function (w) { return w.length; }).join(', ') + ' letters).</p>';
+      if (bLevel >= 1) {
+        html += '<h3>First letters</h3><p>' + bonusWords.map(function (w) {
+          return w[0] + '•'.repeat(w.length - 1);
+        }).join(' · ') + '</p>';
+      }
+      if (bLevel >= 2) {
+        html += '<h3>First two letters</h3><p>' + bonusWords.map(function (w) {
+          return w.slice(0, 2) + '•'.repeat(w.length - 2);
+        }).join(' · ') + '</p>';
+      }
+      if (bLevel >= 3) {
+        html += '<h3>Today\'s bonus words</h3>' + wordChips(bonusWords);
+      }
+      html += '<div class="actions" style="justify-content:flex-start">' +
+        (bLevel < 3 ? '<button class="btn green" id="bonus-more">' +
+          ['Show first letters', 'Show first two letters', 'Reveal bonus words'][bLevel] + '</button>' : '') +
+        '<a class="btn primary" href="/today/">Back to today\'s puzzle</a></div>';
+      bonusEl.innerHTML = html;
+      boardMini(document.getElementById('bonus-board'), bBoard);
+      var btn = document.getElementById('bonus-more');
+      if (btn) btn.addEventListener('click', function () { bLevel++; renderBonus(); });
+    }
+    renderBonus();
   }
 
   /* Solver */

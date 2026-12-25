@@ -1,4 +1,4 @@
-/* Square Hint game UI. Used on / (daily) and /express/. */
+/* Square Hint game UI. Used on / and /today/ (daily), /express/ and /unlimited/. */
 (function () {
   'use strict';
   var root = document.getElementById('game');
@@ -8,13 +8,15 @@
   var today = SH.dateKey();
   var date = params.get('date') || today;
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || date > today) date = today;
-  var isToday = date === today;
-  var board = SH.makeBoard(date, mode);
+  var isUnlimited = mode === 'unlimited';
+  var isToday = !isUnlimited && date === today;
+  var seed = isUnlimited ? 'u' + Date.now() + '-' + Math.floor(Math.random() * 1e9) : date;
+  var board = SH.makeBoard(seed, isUnlimited ? 'daily' : mode);
   var size = board.size;
   var allWords = Array.from(board.words.keys()).sort(function (a, b) {
     return b.length - a.length || a.localeCompare(b);
   });
-  var storeKey = 'squarehint:' + mode + ':' + date;
+  var storeKey = 'squarehint:' + mode + ':' + seed;
   var found = new Set();
   try {
     (JSON.parse(localStorage.getItem(storeKey) || '[]')).forEach(function (w) {
@@ -38,6 +40,7 @@
     shareBtn: document.getElementById('share-btn'),
     soundBtn: document.getElementById('sound-btn'),
     clearBtn: document.getElementById('clear-btn'),
+    newBtn: document.getElementById('new-btn'),
     tabs: document.getElementById('word-tabs')
   };
   var filter = 'all';
@@ -64,10 +67,12 @@
     t._timer = setTimeout(function () { t.classList.remove('show'); }, 2200);
   }
 
-  if (els.date) els.date.textContent = SH.prettyDate(date);
+  if (els.date) els.date.textContent = isUnlimited ? 'Unlimited free play' : SH.prettyDate(date);
   if (els.meta) {
-    els.meta.textContent = 'Puzzle #' + SH.puzzleNumber(date) + ' · ' + allWords.length +
-      ' words to find · ' + (isToday ? 'New puzzle at midnight' : 'Archive puzzle');
+    els.meta.textContent = isUnlimited
+      ? 'Random board · ' + allWords.length + ' words to find · Tap New board any time'
+      : 'Puzzle #' + SH.puzzleNumber(date) + ' · ' + allWords.length +
+        ' words to find · ' + (isToday ? 'New puzzle at midnight' : 'Archive puzzle');
   }
 
   /* Build tiles */
@@ -185,8 +190,11 @@
     if (els.countPill) els.countPill.textContent = found.size + ' / ' + allWords.length + ' words';
     if (els.scorePill) els.scorePill.textContent = 'Score ' + score() + ' / ' + board.totalScore;
     if (els.streakPill) {
-      var st = readStreak();
-      els.streakPill.textContent = st > 0 ? st + ' day streak' : 'Play today to start a streak';
+      if (isUnlimited) els.streakPill.textContent = 'Free play · streak safe';
+      else {
+        var st = readStreak();
+        els.streakPill.textContent = st > 0 ? st + ' day streak' : 'Play today to start a streak';
+      }
     }
     if (els.words) {
       els.words.innerHTML = '';
@@ -233,6 +241,7 @@
   function renderSelKeep() { tiles.forEach(function (t) { t.classList.remove('sel'); }); }
 
   if (els.clearBtn) els.clearBtn.addEventListener('click', function () { sel = []; renderSel(); });
+  if (els.newBtn) els.newBtn.addEventListener('click', function () { location.reload(); });
   if (els.soundBtn) {
     var paintSound = function () { els.soundBtn.textContent = soundOn ? 'Sound on' : 'Sound off'; };
     paintSound();
@@ -260,9 +269,9 @@
   if (els.shareBtn) els.shareBtn.addEventListener('click', function () {
     var pct = allWords.length ? Math.round(found.size / allWords.length * 100) : 0;
     var n = starsFor(pct);
-    var text = 'Square Hint #' + SH.puzzleNumber(date) + (mode === 'express' ? ' Express' : '') +
+    var text = (isUnlimited ? 'Square Hint Unlimited' : 'Square Hint #' + SH.puzzleNumber(date) + (mode === 'express' ? ' Express' : '')) +
       '\n' + '★'.repeat(n) + '☆'.repeat(5 - n) + ' ' + found.size + '/' + allWords.length +
-      ' words · Score ' + score() + '\nhttps://squarehint.com' + (mode === 'express' ? '/express/' : '/');
+      ' words · Score ' + score() + '\nhttps://squarehint.com' + (isUnlimited ? '/unlimited/' : mode === 'express' ? '/express/' : '/today/');
     if (navigator.share) {
       navigator.share({ title: 'Square Hint', text: text }).catch(function () {});
     } else if (navigator.clipboard) {
