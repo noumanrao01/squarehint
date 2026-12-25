@@ -1,4 +1,4 @@
-# Square Hint
+# SquareHint
 
 Original daily word grid game for https://squarehint.com
 Built 25 December 2026. Static site: plain HTML, CSS and JavaScript.
@@ -7,7 +7,12 @@ No build step, no dependencies, no external fonts or CDNs.
 ## Pages
 
 - `/` Daily 4x4 puzzle
+- `/today/` Today's daily puzzle (same board/progress as `/`)
 - `/express/` Express 3x3 puzzle
+- `/unlimited/` Random free-play boards, New board button
+- `/bonus-word/` Today's bonus words: extra three letter words beyond the main list, staged reveal
+- `/mini/` 3x3 where three letter words count (Express stays four letters or more)
+- `llms.txt` page list and facts for AI assistants
 - `/hints/` Today's staged hints
 - `/answers/` Yesterday's answers (hidden until revealed)
 - `/solver/` 4x4 word grid solver
@@ -22,7 +27,7 @@ No build step, no dependencies, no external fonts or CDNs.
 - Generation retries until the board has enough findable words
   (daily: at least 38 words and a 7+ letter word; express: at least 14
   words and a 6+ letter word), checked against the embedded word list.
-- Word list: `assets/words.js`, 10,697 common English words (curated
+- Word list: `assets/words.js`, 11,192 common English words (incl. 495 three letter words) (curated
   base vocabulary with regular inflections). Words need 4+ letters.
 - Progress, streaks and the sound setting live in browser localStorage.
   Nothing is sent to a server.
@@ -34,8 +39,8 @@ No build step, no dependencies, no external fonts or CDNs.
 - `assets/style.css` all styling (plain white background, mobile first)
 - `assets/words.js` word list
 - `assets/engine.js` seeded board generation + solver
-- `assets/game.js` daily/express game UI
-- `assets/pages.js` hints, answers, solver, archive logic
+- `assets/game.js` daily/today/express/unlimited game UI
+- `assets/pages.js` hints, answers, bonus word, solver, archive logic
 
 ## Editing
 
@@ -65,8 +70,11 @@ AdSense approval.
 
 ## Legal note
 
-Square Hint is an original game and brand. It is not affiliated with
+SquareHint is an original game and brand. It is not affiliated with
 Squaredle or Squaredle LLC. Hints, answers and solver pages mention
 Squaredle only as a reference for players searching for that style of
 game, with a disclaimer on each such page and in the footer. Do not
 copy Squaredle puzzles, logo or design.
+
+
+New pages (25 Dec 2026 keyword pass): /app/, /games-like-squaredle/, /mini/, /10x10/. Solver includes 3x3 express solver.
