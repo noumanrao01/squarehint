@@ -78,6 +78,8 @@ h3{margin:22px 0 8px}
 .cols{display:grid;grid-template-columns:1fr 1fr;gap:20px}
 .faq details{border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:10px 0;background:#fff}
 .faq summary{font-weight:800;cursor:pointer}
+.faq summary:focus{outline:none}
+.faq summary:focus-visible{outline:2px solid var(--green);outline-offset:4px;border-radius:8px}
 .faq p{color:var(--muted);margin:8px 0 0}
 table.plain{border-collapse:collapse;width:100%;margin:14px 0}
 table.plain th,table.plain td{border:1px solid var(--line);padding:9px 12px;text-align:left}
