@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Square Hint: Daily Word Grid Puzzle Game</title>
+<meta name="description" content="Play Square Hint free: a daily 4x4 word grid puzzle. Swipe touching letters, find hidden words, earn stars and keep your streak. New puzzle daily.">
+<link rel="canonical" href="https://squarehint.com/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Square Hint">
+<meta property="og:title" content="Square Hint: Daily Word Grid Puzzle Game">
+<meta property="og:description" content="Play Square Hint free: a daily 4x4 word grid puzzle. Swipe touching letters, find hidden words, earn stars and keep your streak. New puzzle daily.">
+<meta property="og:url" content="https://squarehint.com/">
+<meta property="og:image" content="https://squarehint.com/favicon.svg">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "name": "Square Hint", "url": "https://squarehint.com/"}, {"@type": "WebApplication", "name": "Square Hint Daily Word Puzzle", "url": "https://squarehint.com/", "applicationCategory": "GameApplication", "operatingSystem": "Web", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}, {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How do I play Square Hint?", "acceptedAnswer": {"@type": "Answer", "text": "Connect touching letters, including diagonals, to make words of four letters or more. Swipe or tap a path, then release to submit. Each letter square can be used once per word."}}, {"@type": "Question", "name": "When does a new puzzle arrive?", "acceptedAnswer": {"@type": "Answer", "text": "A new daily puzzle and a new express puzzle arrive at midnight, your local time. Yesterday's board moves to the archive."}}, {"@type": "Question", "name": "Is Square Hint free?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Square Hint is free to play with no sign up. Your streak and found words are saved in your own browser."}}, {"@type": "Question", "name": "What is the difference between Daily and Express?", "acceptedAnswer": {"@type": "Answer", "text": "Daily is the full 4 x 4 board. Express is a smaller 3 x 3 board with fewer words, made for a quick two minute game."}}]}]}</script>
+</head>
+<body>
+<header class="site"><div class="wrap">
+<a class="logo" href="/"><img src="/favicon.svg" alt="Square Hint logo" width="38" height="38">Square<span>Hint</span></a>
+<nav class="main" aria-label="Main"><a href="/" aria-current="page">Daily</a><a href="/express/">Express</a><a href="/hints/">Hints</a><a href="/answers/">Answers</a><a href="/solver/">Solver</a><a href="/archive/">Archive</a><a href="/how-to-play/">How to play</a></nav>
+</div></header>
+<main><div class="wrap">
+
+<p class="eyebrow" id="puzzle-date">Today</p>
+<h1>Find the hidden words.</h1>
+<p class="lede">A free daily word grid puzzle. Swipe through touching letters to build words of four letters or more, earn stars, and come back tomorrow for a fresh board.</p>
+<p class="small" id="puzzle-meta"></p>
+<div class="pillrow">
+  <span class="pill gold" id="streak-pill">Play today to start a streak</span>
+  <span class="pill" id="count-pill">0 words</span>
+  <span class="pill" id="score-pill">Score 0</span>
+</div>
+<div class="layout" id="game" data-mode="daily">
+  <section class="card" aria-label="Puzzle board">
+    <div class="boardtop"><strong>Today's board</strong>
+    <div class="stars" id="stars" aria-label="0 of 5 stars"></div></div>
+    <div class="progress"><i id="progress-bar"></i></div>
+    <div class="small" id="progress-text"></div>
+    <div class="current" id="current"><small>Swipe or tap the letters</small></div>
+    <div class="grid size4" id="grid" aria-label="Letter grid"></div>
+    <div class="actions">
+      <button class="btn" id="clear-btn" type="button">Clear</button>
+      <button class="btn" id="hint-btn" type="button">Hint</button>
+      <button class="btn" id="sound-btn" type="button">Sound on</button>
+      <button class="btn primary" id="share-btn" type="button">Share result</button>
+    </div>
+    <p class="small" style="text-align:center">Connect touching letters, diagonals count. Words need at least 4 letters. Release to submit.</p>
+  </section>
+  <aside class="card" aria-label="Words found">
+    <h3 style="margin-top:0">Words found</h3>
+    <div class="tabs" id="word-tabs">
+      <button type="button" class="active" data-filter="all">All</button>
+      <button type="button" data-filter="4">4</button>
+      <button type="button" data-filter="5">5</button>
+      <button type="button" data-filter="6">6</button>
+      <button type="button" data-filter="7">7+</button>
+    </div>
+    <div class="words" id="found-words"></div>
+    <div class="hintbox"><strong>Stuck?</strong>
+    <p class="small" style="margin:6px 0 0">Tap Hint for a first letter, or open <a href="/hints/">today's hints</a>. Full answers stay hidden until you ask.</p></div>
+  </aside>
+</div>
+
+<nav class="modes" aria-label="More ways to play">
+  <a class="mode" href="/express/"><span class="tag">3 x 3</span><br><b>Express</b><p>A quick mini puzzle when you only have two minutes.</p></a>
+  <a class="mode" href="/hints/"><span class="tag">Help</span><br><b>Hints</b><p>First letters and word counts for today's board.</p></a>
+  <a class="mode" href="/archive/"><span class="tag">Past puzzles</span><br><b>Archive</b><p>Replay the last 30 daily boards.</p></a>
+  <a class="mode" href="/solver/"><span class="tag">Tool</span><br><b>Solver</b><p>Type any 4 x 4 grid and see every word hiding in it.</p></a>
+</nav>
+<div class="adslot" aria-hidden="true">Advertisement</div>
+<div class="cols">
+<section class="card"><h2 style="margin-top:0">How to play</h2>
+<p>Paths can bend and wind through the grid, and diagonals count. Longer words score more: 4 letters score 1, 5 score 2, 6 score 3, 7 score 5, and 8 or more score 8 plus a bonus. Stars fill as you find more of the board.</p>
+<p><a href="/how-to-play/">Read the full rules</a></p></section>
+<section class="card"><h2 style="margin-top:0">Hints and answers</h2>
+<p>Today's hints reveal word counts and first letters only, so the game stays fair. Yesterday's full answers live on a separate page, hidden until you choose to reveal them.</p>
+<p><a href="/hints/">Today's hints</a> · <a href="/answers/">Yesterday's answers</a></p></section>
+</div>
+<section class="faq"><h2>Common questions</h2><details><summary>How do I play Square Hint?</summary><p>Connect touching letters, including diagonals, to make words of four letters or more. Swipe or tap a path, then release to submit. Each letter square can be used once per word.</p></details><details><summary>When does a new puzzle arrive?</summary><p>A new daily puzzle and a new express puzzle arrive at midnight, your local time. Yesterday's board moves to the archive.</p></details><details><summary>Is Square Hint free?</summary><p>Yes. Square Hint is free to play with no sign up. Your streak and found words are saved in your own browser.</p></details><details><summary>What is the difference between Daily and Express?</summary><p>Daily is the full 4 x 4 board. Express is a smaller 3 x 3 board with fewer words, made for a quick two minute game.</p></details></section>
+</div></main>
+<footer class="site"><div class="wrap">
+<nav aria-label="Footer">
+<a href="/">Daily puzzle</a><a href="/express/">Express</a><a href="/hints/">Hints</a>
+<a href="/answers/">Answers</a><a href="/solver/">Solver</a><a href="/archive/">Archive</a>
+<a href="/how-to-play/">How to play</a><a href="/about/">About</a>
+<a href="/privacy/">Privacy</a><a href="/contact/">Contact</a>
+</nav>
+<p>Square Hint is an original daily word grid game. A new puzzle arrives at midnight, your local time. No sign up, free to play.</p>
+<p class="disclaimer">Square Hint is not affiliated with Squaredle or Squaredle LLC. Squaredle is a trademark of its owner. Any mention of Squaredle on this site is for reference only, to help players who search for that style of game find hints, answers and a solver for our own puzzles.</p>
+</div></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="/assets/words.js"></script>
+<script src="/assets/engine.js"></script>
+<script src="/assets/game.js"></script>
+</body>
+</html>
