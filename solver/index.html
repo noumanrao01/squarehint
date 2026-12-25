@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Squaredle Solver: Word Grid Solver | Square Hint</title>
+<meta name="description" content="Free word grid solver: type any 16 letters and instantly find every word of 4 letters or more, with paths. Works for daily word grid puzzles.">
+<link rel="canonical" href="https://squarehint.com/solver/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Square Hint">
+<meta property="og:title" content="Squaredle Solver: Word Grid Solver | Square Hint">
+<meta property="og:description" content="Free word grid solver: type any 16 letters and instantly find every word of 4 letters or more, with paths. Works for daily word grid puzzles.">
+<meta property="og:url" content="https://squarehint.com/solver/">
+<meta property="og:image" content="https://squarehint.com/favicon.svg">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/style.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How does the solver work?", "acceptedAnswer": {"@type": "Answer", "text": "Type or paste 16 letters into the grid, then press Solve. The solver checks every path through touching squares, diagonals included, and lists each word of four letters or more with its path."}}, {"@type": "Question", "name": "Can I use it as a Squaredle solver?", "acceptedAnswer": {"@type": "Answer", "text": "The solver works on any 4 x 4 letter grid you type in, which is why players searching for a Squaredle solver find it useful. Square Hint itself is an original game and is not affiliated with Squaredle. Please use the solver fairly, for checking and learning."}}]}</script>
+</head>
+<body>
+<header class="site"><div class="wrap">
+<a class="logo" href="/"><img src="/favicon.svg" alt="Square Hint logo" width="38" height="38">Square<span>Hint</span></a>
+<nav class="main" aria-label="Main"><a href="/">Daily</a><a href="/express/">Express</a><a href="/hints/">Hints</a><a href="/answers/">Answers</a><a href="/solver/" aria-current="page">Solver</a><a href="/archive/">Archive</a><a href="/how-to-play/">How to play</a></nav>
+</div></header>
+<main><div class="wrap">
+
+<p class="eyebrow">Solver</p>
+<h1>Word grid solver</h1>
+<p class="lede">Type the 16 letters of any 4 x 4 grid, or paste them in one go. The solver finds every word hiding in the board and shows the path for each one.</p>
+<div id="solver-app">
+  <div class="solvergrid"><input maxlength="1" inputmode="text" autocomplete="off" aria-label="Square 1"><input maxlength="1" inputmode="text" autocomplete="off" aria-label="Square 2"><input maxlength="1" inputmode="text" autocomplete="off" aria-label="Square 3"><input maxlength="1" inputmode="text" autocomplete="off" aria-label="Square 4"><input maxlength="1" inputmode="text" autocomplete="off" aria-label="Square 5"><input maxlength="1" inputmode="text" autocomplete="off" aria-label="Square 6"><input maxlength="1" inputmode="text" autocomplete="off" aria-label="Square 7"><input maxlength="1" inputmode="text" autocomplete="off" aria-label="Square 8"><input maxlength="1" inputmode="text" autocomplete="off" aria-label="Square 9"><input maxlength="1" inputmode="text" autocomplete="off" aria-label="Square 10"><input maxlength="1" inputmode="text" autocomplete="off" aria-label="Square 11"><input maxlength="1" inputmode="text" autocomplete="off" aria-label="Square 12"><input maxlength="1" inputmode="text" autocomplete="off" aria-label="Square 13"><input maxlength="1" inputmode="text" autocomplete="off" aria-label="Square 14"><input maxlength="1" inputmode="text" autocomplete="off" aria-label="Square 15"><input maxlength="1" inputmode="text" autocomplete="off" aria-label="Square 16"></div>
+  <div class="actions" style="justify-content:flex-start">
+    <button class="btn green" id="solver-run" type="button">Solve</button>
+    <button class="btn" id="solver-today" type="button">Load today's board</button>
+    <button class="btn" id="solver-clear" type="button">Clear</button>
+  </div>
+  <div id="solver-out"></div>
+</div>
+<div class="adslot" aria-hidden="true">Advertisement</div>
+<section><h2>A fair way to use a solver</h2>
+<p>A solver is best used after a game, to see the words you missed and learn new letter patterns. Many players search for a Squaredle solver for exactly that reason. This tool solves any grid you enter; Square Hint is an original game and is not affiliated with Squaredle.</p>
+<p class="disclaimer">Square Hint is not affiliated with Squaredle or Squaredle LLC. Squaredle is a trademark of its owner, mentioned here for reference only.</p>
+</section>
+<section class="faq"><h2>Common questions</h2><details><summary>How does the solver work?</summary><p>Type or paste 16 letters into the grid, then press Solve. The solver checks every path through touching squares, diagonals included, and lists each word of four letters or more with its path.</p></details><details><summary>Can I use it as a Squaredle solver?</summary><p>The solver works on any 4 x 4 letter grid you type in, which is why players searching for a Squaredle solver find it useful. Square Hint itself is an original game and is not affiliated with Squaredle. Please use the solver fairly, for checking and learning.</p></details></section>
+</div></main>
+<footer class="site"><div class="wrap">
+<nav aria-label="Footer">
+<a href="/">Daily puzzle</a><a href="/express/">Express</a><a href="/hints/">Hints</a>
+<a href="/answers/">Answers</a><a href="/solver/">Solver</a><a href="/archive/">Archive</a>
+<a href="/how-to-play/">How to play</a><a href="/about/">About</a>
+<a href="/privacy/">Privacy</a><a href="/contact/">Contact</a>
+</nav>
+<p>Square Hint is an original daily word grid game. A new puzzle arrives at midnight, your local time. No sign up, free to play.</p>
+<p class="disclaimer">Square Hint is not affiliated with Squaredle or Squaredle LLC. Squaredle is a trademark of its owner. Any mention of Squaredle on this site is for reference only, to help players who search for that style of game find hints, answers and a solver for our own puzzles.</p>
+</div></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="/assets/words.js"></script>
+<script src="/assets/engine.js"></script>
+<script src="/assets/pages.js"></script>
+</body>
+</html>
